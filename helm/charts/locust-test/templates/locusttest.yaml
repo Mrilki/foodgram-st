@@ -1,0 +1,33 @@
+apiVersion: locust.io/v1
+kind: LocustTest
+metadata:
+  name: {{ include "locust-test.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  workers: 2
+
+  image: locustio/locust:latest
+  imagePullPolicy: IfNotPresent
+
+
+  locustfile:
+    configMap:
+      name: {{ include "locust-test.fullname" . }}-config
+  args: "--host=http://nginx-service.{{ .Release.Namespace }}.svc.cluster.local --users=200 --spawn-rate=10 --run-time=5m"
+
+  master:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  worker:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
